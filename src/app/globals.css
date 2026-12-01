@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Tema mengikuti prototype: header hijau, kartu putih. Ubah warna di sini. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-primary: #0b6b3b;
+  --color-primary-dark: #08522d;
+  --color-mint: #e8f3ed;
+  --color-mint-light: #f3f9f5;
+  --color-page: #f5f7f6;
+  --color-line: #dde4e0;
+  --color-ink: #1f2d26;
+  --color-muted: #5b6b63;
+  --color-danger: #9f1f1f;
+  --color-danger-bg: #fdecec;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  body { background: var(--color-page); color: var(--color-ink); font-family: var(--font-sans); font-size: 0.875rem; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  button, summary, select { cursor: pointer; }
+  input[type="file"]::file-selector-button {
+    margin-right: 0.5rem; padding: 0.2rem 0.6rem; border: 1px solid #767676; border-radius: 3px;
+    background: #efefef; color: #000; cursor: pointer;
+  }
+  input[type="checkbox"] { accent-color: var(--color-primary); width: 1rem; height: 1rem; }
+}
+
+@layer components {
+  .card { @apply min-w-0 rounded-xl border border-line bg-white p-4 sm:p-5; }
+  .card-title { @apply mb-3 text-base font-bold text-primary; }
+  .btn { @apply inline-flex min-h-9 items-center justify-center rounded-md border border-primary bg-white px-3 py-1.5 font-medium text-primary; }
+  .btn:hover:not(:disabled) { @apply bg-mint; }
+  .btn:disabled { cursor: not-allowed; opacity: 0.45; }
+  .btn-primary { @apply bg-primary text-white; }
+  .btn-primary:hover:not(:disabled) { @apply bg-primary-dark; }
+  .btn-link { @apply text-xs font-medium text-primary underline underline-offset-2; }
+  .field { @apply min-h-9 w-full min-w-0 rounded-md border border-line bg-white px-2.5 py-1.5; }
+  .field:focus { @apply border-primary; }
+  .label { @apply mb-1 block text-xs font-medium; }
+  .hint { @apply text-xs text-muted; }
+  .toggle { @apply min-h-9 rounded-md border border-primary bg-white px-3 py-1.5 font-medium text-primary; }
+  .toggle[aria-pressed="true"] { @apply bg-primary text-white; }
+  .chip { @apply rounded-full px-3 py-1 text-xs; }
+  .notice { @apply rounded-md bg-mint p-3; }
+  .alert { @apply rounded-md bg-danger-bg p-3 text-danger; }
+  .table-wrap { @apply max-w-full overflow-auto; }
+  .table-scroll { max-height: 34rem; }
+  .table-wrap table { @apply w-full border-collapse text-[0.8125rem]; }
+  .table-wrap th { @apply sticky top-0 bg-mint px-2.5 py-2 text-left align-bottom font-bold; }
+  .table-wrap td { @apply border-b border-line px-2.5 py-2 align-middle; }
+  .table-wrap tr[data-top="true"] td { @apply bg-mint-light; }
+  /* Kolom Nilai V tetap terlihat saat tabel digulir ke samping. */
+  .table-wrap td.col-end { @apply sticky right-0 bg-white; }
+  .table-wrap tr[data-top="true"] td.col-end { @apply bg-mint-light; }
+  .table-wrap th.col-end { @apply right-0 z-10; }
+  .num { @apply text-right tabular-nums; }
+  .table-wrap th.num { @apply text-right; }
+}
