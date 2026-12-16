@@ -2,7 +2,8 @@
 
 Web app perankingan alternatif dengan metode Simple Additive Weighting (SAW). Bisa dipakai untuk
 kasus apa pun: beasiswa, restock produk, pemilihan supplier, seleksi karyawan, dan lainnya.
-Semua data diproses di browser. Tanpa login, tanpa database, tanpa environment variable.
+Perhitungan SAW diproses di browser. Tanpa login dan tanpa database. Fitur opsional **Insight & Saran
+AI** memakai environment variable server `GEMINI_API_KEY` dan/atau `GROQ_API_KEY`.
 
 ## Langkah yang perlu kamu lakukan
 
@@ -62,6 +63,23 @@ Ganti `USERNAME` dan `NAMA-REPO`.
 
 Setelah itu, setiap `git push` ke `main` akan men-deploy versi baru.
 
+### 7. (Opsional) Aktifkan Insight & Saran AI
+Fitur ini hanya berjalan saat tombol **Generate Insight AI** di tab **Insight & Saran AI** diklik.
+
+1. Buat kunci API Gemini (Google AI Studio) dan/atau Groq (Groq Console).
+2. Untuk lokal, isi `.env.local` di folder proyek:
+   ```env
+   GEMINI_API_KEY=...
+   GROQ_API_KEY=...
+   ```
+   Cukup salah satu; bila keduanya ada, Gemini dicoba lebih dulu lalu Groq sebagai fallback.
+3. Restart `npm run dev`.
+4. Untuk Vercel, tambahkan variabel yang sama di **Project Settings > Environment Variables**, lalu deploy ulang.
+
+Yang dikirim ke layanan AI hanya ringkasan hasil (nama file/kasus, kriteria dan bobot, peringkat
+teratas, nilai V, serta ringkasan X/R alternatif utama), bukan data mentah. Tanpa kunci API, fitur
+lain tetap berjalan normal.
+
 ## Cara pakai aplikasi
 
 1. **Data.** Satu baris = satu alternatif, satu kolom = satu atribut, dengan satu baris judul.
@@ -70,8 +88,11 @@ Setelah itu, setiap `git push` ke `main` akan men-deploy versi baru.
    - *Angka asli*: nilai dipakai langsung.
    - *Teks ke skor*: misalnya Sangat Baik = 5, Baik = 4.
    - *Rentang angka ke skor*: misalnya penghasilan ≤ 1.000.000 = 5.
-4. **Hitung**, lalu lihat Ranking, Matriks Keputusan (X), Normalisasi (R), Terbobot, dan Langkah Hitung.
+4. **Hitung**, lalu lihat Ranking, Matriks Keputusan (X), Normalisasi (R), Terbobot, Langkah Hitung, dan
+   Insight & Saran AI.
 5. **Unduh** hasil `.xlsx`.
+6. Di tab **Insight & Saran AI**, klik **Generate Insight AI** bila ingin ringkasan, penyebab utama, dan
+   saran keputusan. Insight lama ditandai perlu diperbarui jika data, kriteria, atau bobot berubah.
 
 ## Rumus
 

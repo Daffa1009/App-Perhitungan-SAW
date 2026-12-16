@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { DEMO_CRITERIA, DEMO_RAW } from "@/lib/demo";
+import { criteriaSignature, datasetSignature, type StoredInsight } from "@/lib/insight";
 import { detectNumberStyle, parseNumber } from "@/lib/number";
 import { analyze, cellText, isNumericColumn, type Outcome } from "@/lib/prepare";
 import { readFile, type SheetSource } from "@/lib/read-file";
@@ -44,6 +45,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [fileError, setFileError] = useState("");
   const [calculation, setCalculation] = useState<{ outcome: Outcome; source: Source; config: Config; id: number } | null>(null);
+  const [insight, setInsight] = useState<StoredInsight | null>(null);
   const runs = useRef(0);
   const latestRead = useRef(0);
 
@@ -52,6 +54,20 @@ export default function App() {
     [source],
   );
   const ambiguous = useMemo(() => (table ? detectForTable(table).ambiguous : false), [table]);
+  // Sidik dibuat terpisah agar mengetik bobot tidak menghitung ulang hash seluruh data.
+  const dataSignature = useMemo(
+    () =>
+      table && source
+        ? datasetSignature(table, {
+            fileName: source.fileName,
+            sheetName: source.sheets[source.sheetIndex]?.name ?? "",
+            headerRow: source.headerRow,
+          })
+        : "",
+    [table, source],
+  );
+  const settingsSignature = useMemo(() => criteriaSignature(config), [config]);
+  const signature = dataSignature && settingsSignature ? `${dataSignature}:${settingsSignature}` : "";
 
   // Hasil hanya berlaku selama data dan pengaturan tidak berubah.
   const current = calculation && calculation.source === source && calculation.config === config;
@@ -177,7 +193,15 @@ export default function App() {
               </p>
             )}
             {current && calculation.outcome.ok ? (
-              <Results key={calculation.id} analysis={calculation.outcome.analysis} fileName={source!.fileName} />
+              <Results
+                key={calculation.id}
+                analysis={calculation.outcome.analysis}
+                fileName={source!.fileName}
+                sheetName={source!.sheets[source!.sheetIndex]?.name ?? ""}
+                signature={signature}
+                insight={insight}
+                onInsight={setInsight}
+              />
             ) : hasData ? (
               <>
                 {!stale && (

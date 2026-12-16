@@ -2,16 +2,39 @@
 
 import { useState } from "react";
 import { buildSheets } from "@/lib/export";
+import type { StoredInsight } from "@/lib/insight";
 import type { Analysis } from "@/lib/prepare";
 import DataTable, { Pager, Search, usePaged, type Column } from "./DataTable";
+import InsightPanel from "./InsightPanel";
 
-const TABS = ["Ranking", "Matriks Keputusan (X)", "Normalisasi (R)", "Terbobot", "Langkah Hitung"] as const;
+const TABS = [
+  "Ranking",
+  "Matriks Keputusan (X)",
+  "Normalisasi (R)",
+  "Terbobot",
+  "Langkah Hitung",
+  "Insight & Saran AI",
+] as const;
 type Tab = (typeof TABS)[number];
 
 /** Menampilkan angka apa adanya (tanpa nol tambahan) untuk nilai X, max, dan min. */
 const raw = (value: number) => value.toLocaleString("id-ID", { maximumFractionDigits: 10 });
 
-export default function Results({ analysis, fileName }: { analysis: Analysis; fileName: string }) {
+export default function Results({
+  analysis,
+  fileName,
+  sheetName,
+  signature,
+  insight,
+  onInsight,
+}: {
+  analysis: Analysis;
+  fileName: string;
+  sheetName: string;
+  signature: string;
+  insight: StoredInsight | null;
+  onInsight: (insight: StoredInsight) => void;
+}) {
   const [tab, setTab] = useState<Tab>("Ranking");
   const [decimals, setDecimals] = useState(4);
   const [downloadError, setDownloadError] = useState("");
@@ -65,15 +88,17 @@ export default function Results({ analysis, fileName }: { analysis: Analysis; fi
       </div>
       {downloadError && <p role="alert" className="alert mt-3">{downloadError}</p>}
 
-      <div className="my-3 flex flex-wrap items-center justify-between gap-2">
-        <label className="hint flex items-center gap-2">
-          Angka di belakang koma
-          <select className="field !w-16" value={decimals} onChange={(e) => setDecimals(Number(e.target.value))}>
-            {[2, 3, 4, 6].map((d) => <option key={d} value={d}>{d}</option>)}
-          </select>
-        </label>
-        <span className="hint">Pembulatan hanya untuk tampilan.</span>
-      </div>
+      {tab !== "Insight & Saran AI" && (
+        <div className="my-3 flex flex-wrap items-center justify-between gap-2">
+          <label className="hint flex items-center gap-2">
+            Angka di belakang koma
+            <select className="field !w-16" value={decimals} onChange={(e) => setDecimals(Number(e.target.value))}>
+              {[2, 3, 4, 6].map((d) => <option key={d} value={d}>{d}</option>)}
+            </select>
+          </label>
+          <span className="hint">Pembulatan hanya untuk tampilan.</span>
+        </div>
+      )}
 
       {tab === "Ranking" && (
         <DataTable
@@ -114,6 +139,17 @@ export default function Results({ analysis, fileName }: { analysis: Analysis; fi
         />
       )}
       {tab === "Langkah Hitung" && <Steps analysis={analysis} fixed={fixed} />}
+      {tab === "Insight & Saran AI" && (
+        <InsightPanel
+          analysis={analysis}
+          fileName={fileName}
+          sheetName={sheetName}
+          decimals={decimals}
+          signature={signature}
+          insight={insight}
+          onInsight={onInsight}
+        />
+      )}
     </div>
   );
 }

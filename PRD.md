@@ -1,6 +1,6 @@
 # PRD: SPK SAW
 
-Versi 1.1
+Versi 1.2
 
 ## 1. Tujuan
 Tugas mata kuliah Sistem Pendukung Keputusan: web app umum yang merankingkan alternatif dari data
@@ -11,7 +11,7 @@ Siapa saja yang punya data bersih berbentuk tabel dan ingin rekomendasi berbasis
 
 ## 3. Ruang lingkup
 Termasuk: input file, pengaturan kriteria, konversi nilai, perhitungan SAW, tampilan proses,
-ekspor Excel, contoh data, template.
+ekspor Excel, contoh data, template, Insight & Saran AI (opsional, dipicu tombol).
 
 Tidak termasuk: login, database, penyimpanan data pengguna, pembersihan data, metode selain SAW, APK.
 
@@ -31,6 +31,7 @@ Tidak termasuk: login, database, penyimpanan data pengguna, pembersihan data, me
 | F10 | Hitung ulang | Setiap perubahan data atau pengaturan menyembunyikan hasil lama sampai dihitung ulang |
 | F11 | Ekspor | `.xlsx` dengan sheet Ranking, Kriteria, Matriks X, Matriks R, Terbobot |
 | F12 | Contoh | Contoh beasiswa dari materi dan template Excel |
+| F13 | Insight & Saran AI | Tab "Insight & Saran AI" di Hasil Perankingan; tombol "Generate Insight AI" (tidak otomatis); hasil tiga bagian: Ringkasan Hasil, Penyebab Utama, Saran & Pertimbangan Keputusan; hanya ringkasan terstruktur yang dikirim ke `/api/insight` (Gemini lalu fallback Groq); insight lama ditandai "perlu diperbarui" bila data, kriteria, atau bobot berubah |
 
 ## 5. Aturan perhitungan
 1. `w_j = bobot_j / Σ bobot`
@@ -52,7 +53,12 @@ Acuan uji (bobot 5, 3, 2; Benefit, Cost, Benefit):
 | Bambang | 85 | 800000 | 2 | 0,890323 | 1 |
 
 ## 6. Non-fungsional
-- Seluruh pemrosesan di sisi klien; data pengguna tidak dikirim ke mana pun.
+- Perhitungan SAW dan pembacaan file di sisi klien. Data pengguna tidak dikirim ke mana pun kecuali
+  saat pengguna menekan "Generate Insight AI": ringkasan terstruktur (nama file/kasus, kriteria dan
+  bobot, peringkat teratas, nilai V, serta ringkasan X/R alternatif utama) dikirim ke `/api/insight`
+  untuk diproses Gemini/Groq. Data mentah, seluruh baris alternatif, dan isi sel di luar ringkasan
+  tidak dikirim.
+- Insight tidak dibuat otomatis saat bobot, kriteria, atau pembulatan berubah; hanya lewat tombol.
 - Responsif mulai lebar 360 px; tabel lebar digulir di dalam wadahnya.
 - Dapat dipakai dengan keyboard; kontrol memiliki label.
 - Bahasa Indonesia.
@@ -68,6 +74,8 @@ Pesan kesalahan berupa banner merah muda di bagian atas. Warna utama `#0b6b3b`; 
 ## 8. Teknis
 Next.js (App Router), React, TypeScript, Tailwind CSS v4, papaparse, read-excel-file,
 write-excel-file, Vitest. Hosting Vercel. Supabase tidak dipakai karena tidak ada data yang disimpan.
+Kunci AI dibaca dari environment variable server `GEMINI_API_KEY` dan `GROQ_API_KEY` (salah satu atau
+keduanya); model yang berhasil di-cache di memori proses, bukan database.
 
 | File | Isi |
 |---|---|
@@ -77,8 +85,10 @@ write-excel-file, Vitest. Hosting Vercel. Supabase tidak dipakai karena tidak ad
 | `src/lib/table.ts`, `read-file.ts` | Pembacaan file dan pembentukan tabel |
 | `src/lib/export.ts` | Isi file hasil |
 | `src/lib/demo.ts` | Contoh beasiswa |
-| `src/components/` | `App` (state), `DataStep`, `CriteriaStep`, `Results`, `DataTable`, `DataPreview`, `Card` |
-| `tests/saw.test.ts` | Tes logika |
+| `src/lib/insight.ts` | Ringkasan hasil untuk AI, prompt, pembersih kunci, parser respons, sidik perubahan |
+| `src/app/api/insight/route.ts` | Endpoint POST Gemini → fallback Groq, cache model, detail error |
+| `src/components/` | `App` (state), `DataStep`, `CriteriaStep`, `Results`, `InsightPanel`, `DataTable`, `DataPreview`, `Card` |
+| `tests/saw.test.ts`, `tests/insight.test.ts` | Tes logika |
 
 ## 9. Ide lanjutan (belum dikerjakan)
 - Analisis sensitivitas: bandingkan peringkat antar skenario bobot.
